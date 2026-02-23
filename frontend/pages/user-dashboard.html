@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Canteen Management System</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>🍽️ Canteen Management</h2>
+            </div>
+            <div class="nav-links">
+                <span class="user-info" id="userInfo"></span>
+                <a href="#" id="logoutBtn" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Welcome, <span id="userName"></span>!</h1>
+            <p>Manage your meals and orders</p>
+        </div>
+
+        <div class="dashboard-cards">
+            <a href="menu.html" class="dashboard-card">
+                <div class="card-icon">📋</div>
+                <h3>View Menu</h3>
+                <p>Browse available food items</p>
+            </a>
+            <a href="my-orders.html" class="dashboard-card">
+                <div class="card-icon">📦</div>
+                <h3>My Orders</h3>
+                <p>View and manage your orders</p>
+            </a>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated() || getCurrentRole() !== 'user') {
+            window.location.href = 'login.html';
+        }
+
+        // Display user info
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userInfo').textContent = user.email;
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
