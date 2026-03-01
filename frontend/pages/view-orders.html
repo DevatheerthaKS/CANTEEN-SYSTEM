@@ -2,90 +2,52 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Orders - Canteen Management System</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <h2>🍽️ Canteen Management</h2>
-            </div>
-            <div class="nav-links">
-                <a href="manager-dashboard.html" class="nav-link">Dashboard</a>
-                <a href="manage-menu.html" class="nav-link">Manage Menu</a>
-                <a href="#" id="logoutBtn" class="nav-link">Logout</a>
-            </div>
-        </div>
-    </nav>
 
-    <div class="container">
-        <div class="page-header">
-            <h1>View Orders</h1>
-            <p>View and manage all customer orders</p>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <h2>🍽️ Canteen Management</h2>
         </div>
-
-        <div class="filters-section">
-            <h2>Filters</h2>
-            <form id="filterForm" class="filter-form">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="filterDate">Filter by Date</label>
-                        <input type="date" id="filterDate" name="filterDate">
-                    </div>
-                    <div class="form-group">
-                        <label for="filterSlot">Filter by Time Slot</label>
-                        <select id="filterSlot" name="filterSlot">
-                            <option value="">All Slots</option>
-                            <option value="Breakfast">Breakfast</option>
-                            <option value="Lunch">Lunch</option>
-                            <option value="Tea">Tea</option>
-                            <option value="Dinner">Dinner</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <button type="button" id="clearFilters" class="btn-secondary">Clear Filters</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <div id="ordersContainer" class="orders-container">
-            <!-- Orders will be loaded here by orders.js -->
+        <div class="nav-links">
+            <a href="manager-dashboard.html" class="nav-link">Dashboard</a>
+            <a href="manage-menu.html" class="nav-link">Manage Menu</a>
+            <a href="#" id="logoutBtn" class="nav-link">Logout</a>
         </div>
     </div>
+</nav>
 
-    <script src="../js/auth.js"></script>
-    <script src="../js/orders.js"></script>
-    <script>
-        // Check authentication
-        if (!isAuthenticated() || getCurrentRole() !== 'manager') {
-            window.location.href = 'login.html';
-        }
+<div class="container">
+    <div class="page-header">
+        <h1>All Customer Orders</h1>
+    </div>
 
-        // Load all orders
+    <div id="ordersContainer" class="orders-container"></div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/orders.js"></script>
+
+<script>
+    // Auth check
+    if (!isAuthenticated() || getCurrentRole() !== 'manager') {
+        window.location.href = 'login.html';
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
         displayAllOrders();
+    });
 
-        // Filter functionality
-        document.getElementById('filterForm').addEventListener('change', () => {
-            const date = document.getElementById('filterDate').value;
-            const slot = document.getElementById('filterSlot').value;
-            displayAllOrders(date, slot);
-        });
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        logout();
+        window.location.href = 'index.html';
+    });
+</script>
 
-        // Clear filters
-        document.getElementById('clearFilters').addEventListener('click', () => {
-            document.getElementById('filterForm').reset();
-            displayAllOrders();
-        });
-
-        // Logout functionality
-        document.getElementById('logoutBtn').addEventListener('click', (e) => {
-            e.preventDefault();
-            logout();
-            window.location.href = 'index.html';
-        });
-    </script>
 </body>
 </html>

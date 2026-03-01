@@ -396,90 +396,121 @@ body {
 }
 
 /* ============================================
-   MENU DISPLAY
-   ============================================ */
+   USER MENU PAGE - CLEAN UI
+============================================ */
 
+/* Page Background */
+body {
+    background-color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Main Container */
 .menu-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 40px;
 }
 
+/* Section Slot (Breakfast/Lunch/etc) */
 .menu-slot {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
+/* Section Title */
 .menu-slot h2 {
-    color: #333;
-    font-size: 24px;
-    margin-bottom: 20px;
+    color: #222;
+    font-size: 26px;
+    margin-bottom: 25px;
     padding-bottom: 12px;
     border-bottom: 2px solid #f0f0f0;
 }
 
+/* Grid Layout */
 .menu-items {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 25px;
 }
 
+/* Individual Menu Item Card */
 .menu-item {
-    background: #f9f9f9;
-    border: 2px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 20px;
-    transition: all 0.3s ease;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+    transition: all 0.25s ease;
 }
 
+/* Hover effect */
 .menu-item:hover {
-    border-color: #667eea;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    border-color: #2563eb;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.15);
+    transform: translateY(-4px);
 }
 
+/* Item Name */
 .menu-item h3 {
-    color: #333;
+    color: #1f2937;
     font-size: 18px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
+/* Price */
 .menu-item .price {
-    color: #667eea;
-    font-size: 20px;
+    color: #111827;
+    font-size: 18px;
     font-weight: 600;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
+/* Category Badge */
 .menu-item .slot-badge {
     display: inline-block;
-    background: #667eea;
-    color: white;
-    padding: 4px 12px;
-    border-radius: 12px;
+    background: #eef2ff;
+    color: #2563eb;
+    padding: 5px 12px;
+    border-radius: 20px;
     font-size: 12px;
     margin-bottom: 12px;
 }
 
+/* ============================================
+   ORDER BUTTON (ONLY BLUE ELEMENT)
+============================================ */
+
 .btn-order {
     width: 100%;
-    padding: 10px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    padding: 12px;
+    background-color: #b3aeec;
+    color: rgb(25, 13, 72);
     border: none;
-    border-radius: 6px;
-    font-size: 14px;
+    border-radius: 8px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
 }
 
+/* Hover */
 .btn-order:hover {
+    background-color: #fdfeff;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
 }
 
+/* Click effect */
+.btn-order:active {
+    transform: scale(0.97);
+}
 /* ============================================
    MENU MANAGEMENT
    ============================================ */
@@ -912,4 +943,40 @@ body {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+.menu-actions {
+    margin-top: 12px;
+}
+
+.btn-edit {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    margin-right: 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-edit:hover {
+    background: #3730a3;
+    transform: translateY(-2px);
+}
+
+.btn-delete {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-delete:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
 }

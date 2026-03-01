@@ -2,140 +2,115 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Menu - Canteen Management System</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <h2>🍽️ Canteen Management</h2>
-            </div>
-            <div class="nav-links">
-                <a href="manager-dashboard.html" class="nav-link">Dashboard</a>
-                <a href="view-orders.html" class="nav-link">View Orders</a>
-                <a href="#" id="logoutBtn" class="nav-link">Logout</a>
-            </div>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <h2>🍽️ Canteen Management</h2>
         </div>
-    </nav>
-
-    <div class="container">
-        <div class="page-header">
-            <h1>Manage Menu</h1>
-            <p>Add, update, or delete menu items</p>
-        </div>
-
-        <div class="menu-management">
-            <div class="add-menu-section">
-                <h2>Add New Menu Item</h2>
-                <form id="addMenuForm" class="menu-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="itemName">Item Name</label>
-                            <input type="text" id="itemName" name="itemName" placeholder="e.g., Biryani" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="itemPrice">Price (₹)</label>
-                            <input type="number" id="itemPrice" name="itemPrice" placeholder="100" min="0" step="0.01" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="itemSlot">Time Slot</label>
-                            <select id="itemSlot" name="itemSlot" required>
-                                <option value="">Select Slot</option>
-                                <option value="Breakfast">Breakfast</option>
-                                <option value="Lunch">Lunch</option>
-                                <option value="Tea">Tea</option>
-                                <option value="Dinner">Dinner</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary">Add Item</button>
-                </form>
-            </div>
-
-            <div class="cutoff-settings-section">
-                <h2>Set Cutoff Times</h2>
-                <form id="cutoffForm" class="menu-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="breakfastCutoff">Breakfast Cutoff</label>
-                            <input type="time" id="breakfastCutoff" name="breakfastCutoff">
-                        </div>
-                        <div class="form-group">
-                            <label for="lunchCutoff">Lunch Cutoff</label>
-                            <input type="time" id="lunchCutoff" name="lunchCutoff">
-                        </div>
-                        <div class="form-group">
-                            <label for="teaCutoff">Tea Cutoff</label>
-                            <input type="time" id="teaCutoff" name="teaCutoff">
-                        </div>
-                        <div class="form-group">
-                            <label for="dinnerCutoff">Dinner Cutoff</label>
-                            <input type="time" id="dinnerCutoff" name="dinnerCutoff">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary">Save Cutoff Times</button>
-                </form>
-            </div>
-
-            <div class="menu-list-section">
-                <h2>Current Menu Items</h2>
-                <div id="menuListContainer" class="menu-list-container">
-                    <!-- Menu items will be loaded here by menu.js -->
-                </div>
-            </div>
+        <div class="nav-links">
+            <a href="manager-dashboard.html" class="nav-link">Dashboard</a>
+            <a href="view-orders.html" class="nav-link">View Orders</a>
+            <a href="#" id="logoutBtn" class="nav-link">Logout</a>
         </div>
     </div>
+</nav>
 
-    <script src="../js/auth.js"></script>
-    <script src="../js/menu.js"></script>
-    <script>
-        // Check authentication
-        if (!isAuthenticated() || getCurrentRole() !== 'manager') {
-            window.location.href = 'login.html';
-        }
+<div class="container">
 
-        // Load menu items for management
+    <div class="page-header">
+        <h1>Manage Menu</h1>
+        <p>Add, update or delete menu items</p>
+    </div>
+
+    <div class="menu-management">
+
+        <!-- ================= ADD MENU ================= -->
+        <div class="add-menu-section">
+            <h2>Add New Menu Item</h2>
+
+            <form id="addMenuForm" class="menu-form">
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="itemName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="itemPrice" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="itemSlot" required>
+                            <option value="">Select Category</option>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="tea">Tea</option>
+                            <option value="dinner">Dinner</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-primary">Add Item</button>
+            </form>
+        </div>
+
+        <!-- ================= MENU LIST ================= -->
+        <div class="menu-list-section">
+            <h2>Current Menu Items</h2>
+            <div id="menuListContainer" class="menu-list-container"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="../js/auth.js"></script>
+
+<!-- Force reload of updated JS -->
+<script src="../js/menu.js?v=5"></script>
+
+<script>
+    // AUTH CHECK
+    if (!isAuthenticated() || getCurrentRole() !== 'manager') {
+        window.location.href = 'login.html';
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
         displayMenuForManagement();
+    });
 
-        // Load cutoff times
-        loadCutoffTimes();
+    // ADD ITEM
+    document.getElementById("addMenuForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-        // Add menu item
-        document.getElementById('addMenuForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const item = {
-                name: formData.get('itemName'),
-                price: parseFloat(formData.get('itemPrice')),
-                slot: formData.get('itemSlot')
-            };
-            addMenuItem(item);
-            e.target.reset();
-            displayMenuForManagement();
-        });
+        const item = {
+            item_name: document.getElementById("itemName").value,
+            price: parseFloat(document.getElementById("itemPrice").value),
+            category: document.getElementById("itemSlot").value
+        };
 
-        // Save cutoff times
-        document.getElementById('cutoffForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const cutoffs = {
-                Breakfast: formData.get('breakfastCutoff'),
-                Lunch: formData.get('lunchCutoff'),
-                Tea: formData.get('teaCutoff'),
-                Dinner: formData.get('dinnerCutoff')
-            };
-            saveCutoffTimes(cutoffs);
-            alert('Cutoff times saved successfully!');
-        });
+        await addMenuItem(item);
 
-        // Logout functionality
-        document.getElementById('logoutBtn').addEventListener('click', (e) => {
-            e.preventDefault();
-            logout();
-            window.location.href = 'index.html';
-        });
-    </script>
+        e.target.reset();
+    });
+
+    // LOGOUT
+    document.getElementById("logoutBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        logout();
+        window.location.href = "index.html";
+    });
+</script>
+
 </body>
 </html>

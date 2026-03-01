@@ -2,53 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders - Canteen Management System</title>
+    <title>My Orders</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <h2>🍽️ Canteen Management</h2>
-            </div>
-            <div class="nav-links">
-                <a href="user-dashboard.html" class="nav-link">Dashboard</a>
-                <a href="menu.html" class="nav-link">Menu</a>
-                <a href="#" id="logoutBtn" class="nav-link">Logout</a>
-            </div>
-        </div>
-    </nav>
 
-    <div class="container">
-        <div class="page-header">
-            <h1>My Orders</h1>
-            <p>View and manage your orders</p>
-        </div>
+<div class="menu-header">
+    <h1>My Orders</h1>
+</div>
 
-        <div id="ordersContainer" class="orders-container">
-            <!-- Orders will be loaded here by orders.js -->
-        </div>
-    </div>
+<div class="container">
+    <div id="ordersContainer"></div>
+</div>
 
-    <script src="../js/auth.js"></script>
-    <script src="../js/menu.js"></script>
-    <script src="../js/orders.js"></script>
-    <script>
-        // Check authentication
-        if (!isAuthenticated() || getCurrentRole() !== 'user') {
-            window.location.href = 'login.html';
-        }
+<script src="../js/auth.js"></script>
+<script src="../js/orders.js"></script>
 
-        // Load user orders
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
         displayUserOrders();
+    });
+</script>
 
-        // Logout functionality
-        document.getElementById('logoutBtn').addEventListener('click', (e) => {
-            e.preventDefault();
-            logout();
-            window.location.href = 'index.html';
-        });
-    </script>
 </body>
 </html>
