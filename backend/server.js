@@ -1,11 +1,11 @@
-const express = require('express');
-const mysql = require('mysql2');
-const cors = require('cors');
+const express = require('express'); //create backend server and api
+const mysql = require('mysql2');    //connects node.js with mysql
+const cors = require('cors');   //allow frontend to connect with backend
 
-const app = express();
+const app = express();  //create server application
 
-app.use(cors());
-app.use(express.json());
+app.use(cors());    //allow requests from frontend
+app.use(express.json());    //convert json request into js obj.
 
 // MySQL connection
 const db = mysql.createConnection({
@@ -23,11 +23,11 @@ db.connect(err => {
     }
 });
 
-app.get("/", (req, res) => {
-    res.send("Backend is running 🚀");
+app.get("/", (req, res) => {    //test route
+    res.send("Backend is running ");
 });
 
-app.post("/signup", (req, res) => {
+app.post("/signup", (req, res) => { //signup api
     console.log("BODY:", req.body);
 
     const { name, email, password, role } = req.body;
@@ -43,6 +43,7 @@ app.post("/signup", (req, res) => {
         res.json({ message: "User registered successfully" });
     });
 });
+
 app.post("/login", (req, res) => {
     const { email, password, role } = req.body;
 
@@ -66,7 +67,8 @@ app.post("/login", (req, res) => {
         res.json({ message: "Login successful", user });
     });
 });
-app.get("/menu", (req, res) => {
+
+app.get("/menu", (req, res) => {    //fetch all available menu
     const sql = "SELECT * FROM menu WHERE is_available = 1";
 
     db.query(sql, (err, results) => {
@@ -78,7 +80,8 @@ app.get("/menu", (req, res) => {
         res.json(results);
     });
 });
-app.post("/menu", (req, res) => {
+
+app.post("/menu", (req, res) => {   //add menu item(manager)
     console.log("BODY RECEIVED:", req.body);
 
     const { role } = req.body;
@@ -103,7 +106,8 @@ app.post("/menu", (req, res) => {
         res.json({ message: "Menu item added successfully" });
     });
 });
-app.put("/menu/:id", (req, res) => {    //only admin can update menu 
+
+app.put("/menu/:id", (req, res) => {    //update menu(manager) 
     const { role } = req.body;
 
     if (role !== "manager") {
@@ -144,11 +148,10 @@ app.delete("/menu/:id", (req, res) => {     //only admin can delete a menu item
 });
 
 
-app.post('/api/orders', (req, res) => {
+app.post('/api/orders', (req, res) => { //place order api
 
     const { user_id, menu_id, quantity } = req.body;
 
-    // 1️⃣ Get price first
     const priceQuery = "SELECT price FROM menu WHERE menu_id = ?";
 
     db.query(priceQuery, [menu_id], (priceErr, priceResult) => {
@@ -160,10 +163,10 @@ app.post('/api/orders', (req, res) => {
 
         const price = priceResult[0].price;
 
-        // 2️⃣ Calculate total
+        // Calculate total
         const total = price * quantity;
 
-        // 3️⃣ Insert into orders WITH total_amount
+        //  Insert into orders WITH total_amount
         const orderQuery = `
             INSERT INTO orders (user_id, order_date, order_status, total_amount)
             VALUES (?, NOW(), 'ordered', ?)
@@ -178,7 +181,7 @@ app.post('/api/orders', (req, res) => {
 
             const orderId = orderResult.insertId;
 
-            // 4️⃣ Insert into order_items
+            // Insert into order_items
             const itemQuery = `
                 INSERT INTO order_items (order_id, menu_id, quantity, price_at_time)
                 VALUES (?, ?, ?, ?)
@@ -200,10 +203,9 @@ app.post('/api/orders', (req, res) => {
     });
 });
 
+app.get('/api/orders/order/:orderId', (req, res) => {   //myorders page
 
-app.get('/api/orders/:userId', (req, res) => {
-
-    const userId = req.params.userId;
+    const orderId = req.params.orderId;
 
     const sql = `
     SELECT o.order_id,
@@ -211,6 +213,32 @@ app.get('/api/orders/:userId', (req, res) => {
            o.order_status,
            m.item_name,
            oi.price_at_time
+    FROM orders o   
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN menu m ON oi.menu_id = m.menu_id
+    WHERE o.order_id = ?
+    `;
+
+    db.query(sql, [orderId], (err, results) => {
+        if (err || results.length === 0) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+        res.json(results[0]);
+    });
+});
+
+app.get('/api/orders/:userId', (req, res) => {  //fetch order placed by one user
+
+    const userId = req.params.userId;
+   
+    const sql = `
+    SELECT o.order_id,
+           o.order_date,
+           o.order_status,
+           o.total_amount,
+           o.payment_status,
+           o.payment_method,
+           m.item_name
     FROM orders o
     JOIN order_items oi ON o.order_id = oi.order_id
     JOIN menu m ON oi.menu_id = m.menu_id
@@ -220,23 +248,23 @@ app.get('/api/orders/:userId', (req, res) => {
 
     db.query(sql, [userId], (err, results) => {
         if (err) {
-            console.error(err);
             return res.status(500).json({ error: "Failed to fetch orders" });
         }
         res.json(results);
     });
 });
 
-
-app.get('/api/orders', (req, res) => {
+app.get('/api/orders', (req, res) => {  //get orders(manager)
 
     const sql = `
     SELECT o.order_id,
            o.order_date,
            o.order_status,
+           o.payment_status,
+           o.payment_method,
            u.name AS user_name,
            m.item_name,
-           oi.price_at_time
+           o.total_amount
     FROM orders o
     JOIN users u ON o.user_id = u.user_id
     JOIN order_items oi ON o.order_id = oi.order_id
@@ -251,7 +279,120 @@ app.get('/api/orders', (req, res) => {
         res.json(results);
     });
 });
+app.put("/api/orders/:id/status", (req, res) => {   //update order status
 
+    console.log("Status update API called");
+
+    const orderId = req.params.id;
+    const status = req.body.status;   
+
+    console.log("Order ID:", orderId);
+    console.log("New Status:", status);
+
+    let query;
+    let values;
+
+    if (status === "completed") {
+
+        query = `
+            UPDATE orders 
+            SET order_status = ?, 
+                payment_status = 'success',
+                payment_method = IF(payment_method IS NULL, 'cash', payment_method)
+            WHERE order_id = ?
+        `;
+
+        values = [status, orderId];
+
+    } else {
+
+        query = `
+            UPDATE orders 
+            SET order_status = ?
+            WHERE order_id = ?
+        `;
+
+        values = [status, orderId];
+    }
+
+    db.query(query, values, (err, result) => {
+
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ message: "Status update failed" });
+        }
+
+        console.log("Rows affected:", result.affectedRows);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "Order not found" });
+        }
+
+        res.json({ message: "Order status updated successfully" });
+    });
+});
+
+app.put("/api/orders/:id/cancel", (req, res) => {
+
+    const orderId = req.params.id;
+
+    const query = `
+        UPDATE orders
+        SET order_status = 'cancelled'
+        WHERE order_id = ?
+    `;
+
+    db.query(query, [orderId], (err, result) => {
+
+        if (err) {
+            console.error("Cancel Error:", err);
+            return res.status(500).json({ message: "Cancel failed" });
+        }
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Order not found"
+            });
+        }
+
+        res.json({ message: "Order cancelled successfully" });
+    });
+});
+
+app.post("/payments", (req, res) => {
+
+    const { order_id, payment_method, payment_status, amount } = req.body;
+
+    const insertQuery = `
+        INSERT INTO payments (order_id, payment_method, payment_status, amount)
+        VALUES (?, ?, ?, ?)
+    `;
+
+    db.query(insertQuery, [order_id, payment_method, payment_status, amount], (err) => {
+
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ message: "Payment insert failed" });
+        }
+
+        const updateOrderQuery = `
+            UPDATE orders
+            SET payment_status = ?,
+                payment_method = ?
+            WHERE order_id = ?
+        `;
+
+        db.query(updateOrderQuery, [payment_status, payment_method, order_id], (err2) => {
+
+            if (err2) {
+                console.error(err2);
+                return res.status(500).json({ message: "Order update failed" });
+            }
+
+            res.json({ message: "Payment recorded successfully" });
+        });
+    });
+});
 
 app.listen(5000, () => {
     console.log("Server running on port 5000");

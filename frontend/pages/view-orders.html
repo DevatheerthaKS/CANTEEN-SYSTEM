@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>View Orders - Canteen Management System</title>
-    <link rel="stylesheet" href="../css/style.css">
+<meta charset="UTF-8">
+<title>View Orders - Canteen Management System</title>
+<link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
 
+<!-- NAVBAR -->
 <nav class="navbar">
     <div class="nav-container">
         <div class="nav-brand">
             <h2>🍽️ Canteen Management</h2>
         </div>
+
         <div class="nav-links">
             <a href="manager-dashboard.html" class="nav-link">Dashboard</a>
             <a href="manage-menu.html" class="nav-link">Manage Menu</a>
@@ -20,34 +23,156 @@
     </div>
 </nav>
 
+
+<!-- PAGE CONTENT -->
 <div class="container">
+
     <div class="page-header">
         <h1>All Customer Orders</h1>
     </div>
 
     <div id="ordersContainer" class="orders-container"></div>
+
 </div>
 
+
 <script src="../js/auth.js"></script>
-<script src="../js/orders.js"></script>
 
 <script>
-    // Auth check
+
+    // Authentication check
     if (!isAuthenticated() || getCurrentRole() !== 'manager') {
         window.location.href = 'login.html';
     }
 
+
     document.addEventListener("DOMContentLoaded", () => {
-        displayAllOrders();
+
+        loadAllOrders();
+
+        // Auto refresh every 5 seconds
+        setInterval(loadAllOrders, 5000);
+
     });
 
+
+    async function loadAllOrders(){
+
+        const res = await fetch("http://localhost:5000/api/orders");
+        const orders = await res.json();
+
+        const container = document.getElementById("ordersContainer");
+
+        container.innerHTML = "";
+
+
+        orders.forEach(order => {
+
+            const isPrepared = order.order_status === "prepared";
+            const isCompleted = order.order_status === "completed";
+            const isCancelled = order.order_status === "cancelled";
+
+
+            container.innerHTML += `
+
+            <div class="order-card">
+
+                <h3>Order #${order.order_id}</h3>
+
+                <p><strong>Customer:</strong> ${order.user_name}</p>
+
+                <p><strong>Item:</strong> ${order.item_name}</p>
+
+                <p><strong>Status:</strong> ${order.order_status}</p>
+
+                <p><strong>Payment:</strong> 
+                ${order.payment_status ? order.payment_status : "Not Paid"}
+                </p>
+
+                <p><strong>Mode:</strong> 
+                ${order.payment_method ? order.payment_method : "—"}
+                </p>
+
+
+                <div class="order-actions">
+
+                    <button 
+                    class="btn btn-prepared"
+                    onclick="updateStatus(${order.order_id}, 'prepared')"
+                    ${isPrepared || isCompleted || isCancelled ? "disabled" : ""}
+                    >
+                    👨‍🍳 Prepared
+                    </button>
+
+
+                    <button 
+                    class="btn btn-completed"
+                    onclick="updateStatus(${order.order_id}, 'completed')"
+                    ${isCompleted || isCancelled ? "disabled" : ""}
+                    >
+                    ✅ Completed
+                    </button>
+
+
+                    <button 
+                    class="btn btn-cancel"
+                    onclick="updateStatus(${order.order_id}, 'cancelled')"
+                    ${isCompleted || isCancelled ? "disabled" : ""}
+                    >
+                    ❌ Cancel
+                    </button>
+
+                </div>
+
+                <hr>
+
+            </div>
+
+            `;
+        });
+
+    }
+
+
+
+    async function updateStatus(orderId, status){
+
+        await fetch(`http://localhost:5000/api/orders/${orderId}/status`,{
+
+            method:"PUT",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body: JSON.stringify({ status })
+
+        });
+
+
+        alert("Status Updated Successfully!");
+
+        loadAllOrders();
+
+    }
+
+
+
     // Logout
-    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+
+    document.getElementById('logoutBtn').addEventListener('click',(e)=>{
+
         e.preventDefault();
+
         logout();
+
         window.location.href = 'index.html';
+
     });
+
+
 </script>
+
 
 </body>
 </html>

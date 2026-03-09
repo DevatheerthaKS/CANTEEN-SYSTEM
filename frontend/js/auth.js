@@ -1,21 +1,13 @@
-/**
- * Authentication Module
- * Now connected to backend (Node.js + MySQL)
- */
-
-// Storage keys (only for session)
+// names to store data
 const STORAGE_KEY_CURRENT_USER = 'canteen_current_user';
 const STORAGE_KEY_CURRENT_ROLE = 'canteen_current_role';
 
-/* ===========================
-   SIGNUP
-=========================== */
-
+//signup 
 if (document.getElementById('signupForm')) {
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const formData = new FormData(e.target);
+        const formData = new FormData(e.target);    //get form values
         const name = formData.get('name');
         const email = formData.get('email');
         const password = formData.get('password');
@@ -37,7 +29,7 @@ if (document.getElementById('signupForm')) {
         }
 
         try {
-            const response = await fetch("http://localhost:5000/signup", {
+            const response = await fetch("http://localhost:5000/signup", {  //send data to backend
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -54,7 +46,7 @@ if (document.getElementById('signupForm')) {
 
             if (response.ok) {
                 alert("Account created successfully! Please login.");
-                window.location.href = "login.html?role=" + role;
+                window.location.href = "login.html?role=" + role;   //redirects to login page
             } else {
                 errorDiv.textContent = data.message;
                 errorDiv.classList.add('show');
@@ -68,9 +60,7 @@ if (document.getElementById('signupForm')) {
     });
 }
 
-/* ===========================
-   LOGIN
-=========================== */
+//login
 
 if (document.getElementById('loginForm')) {
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -128,19 +118,13 @@ if (document.getElementById('loginForm')) {
     });
 }
 
-/* ===========================
-   LOGOUT
-=========================== */
+//logout
 
 function logout() {
     localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
     localStorage.removeItem(STORAGE_KEY_CURRENT_ROLE);
     window.location.href = "login.html";
 }
-
-/* ===========================
-   SESSION HELPERS
-=========================== */
 
 function isAuthenticated() {
     return localStorage.getItem(STORAGE_KEY_CURRENT_USER) !== null;

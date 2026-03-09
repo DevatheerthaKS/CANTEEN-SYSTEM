@@ -1,195 +1,142 @@
-/**
- * Payment Module
- * Handles payment simulation and order status updates
- */
+async function loadPaymentPage() {
 
-/**
- * Load payment page with order summary
- */
-function loadPaymentPage() {
     const container = document.getElementById('paymentContainer');
     if (!container) return;
 
-    // Get order ID from session storage
     const orderId = sessionStorage.getItem('pendingPaymentOrderId');
-    
+
     if (!orderId) {
         container.innerHTML = `
             <div class="empty-state">
                 <p>No pending payment found.</p>
-                <a href="menu.html" class="btn-primary" style="display: inline-block; margin-top: 20px; text-decoration: none;">Go to Menu</a>
+                <a href="my-orders.html" class="btn-primary">Back to Orders</a>
             </div>
         `;
         return;
     }
 
-    // Get order details
-    const orders = getAllOrders();
-    const order = orders.find(o => o.orderId === orderId);
+    try {
+        const response = await fetch(`http://localhost:5000/api/orders/order/${orderId}`);
+        const order = await response.json();
 
-    if (!order) {
+        if (!response.ok || !order) {
+            container.innerHTML = "<p>Order not found</p>";
+            return;
+        }
+
+        const subtotal = parseFloat(order.price_at_time);
+        const tax = subtotal * 0.05;
+        const total = subtotal + tax;
+
         container.innerHTML = `
-            <div class="empty-state">
-                <p>Order not found.</p>
-                <a href="menu.html" class="btn-primary" style="display: inline-block; margin-top: 20px; text-decoration: none;">Go to Menu</a>
+            <div class="payment-summary">
+                <h2>Order Summary</h2>
+                <p><strong>Order ID:</strong> ${order.order_id}</p>
+                <p><strong>Item:</strong> ${order.item_name}</p>
+                <p><strong>Subtotal:</strong> ₹${subtotal.toFixed(2)}</p>
+                <p><strong>Tax (5%):</strong> ₹${tax.toFixed(2)}</p>
+                <p><strong>Total:</strong> ₹${total.toFixed(2)}</p>
+            </div>
+
+            <div class="payment-form">
+                <h2>Select Payment Method</h2>
+                <form id="paymentForm">
+
+                    <label>
+                        <input type="radio" name="paymentMethod" value="cash" checked>
+                        Pay Offline (Cash)
+                    </label><br><br>
+
+                    <label>
+                        <input type="radio" name="paymentMethod" value="upi">
+                        Pay via UPI
+                    </label><br><br>
+
+                    <div id="upiField" style="display:none;">
+                        <input type="text" id="upiId" placeholder="example@upi">
+                        <br><br>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        Proceed to Pay ₹${total.toFixed(2)}
+                    </button>
+                </form>
             </div>
         `;
-        return;
-    }
 
-    // Check if already paid
-    if (order.status === 'Paid' || order.status === 'Prepared' || order.status === 'Completed') {
-        container.innerHTML = `
-            <div class="payment-success">
-                <h2>✓ Payment Already Completed</h2>
-                <p>This order has already been paid.</p>
-                <p><strong>Order ID:</strong> ${order.orderId}</p>
-                <p><strong>Status:</strong> ${order.status}</p>
-                <a href="my-orders.html" class="btn-primary" style="display: inline-block; margin-top: 20px; text-decoration: none;">View My Orders</a>
-            </div>
-        `;
-        return;
-    }
-
-    // Calculate total (can include tax, delivery charges, etc.)
-    const subtotal = order.price;
-    const tax = subtotal * 0.05; // 5% tax
-    const total = subtotal + tax;
-
-    container.innerHTML = `
-        <div class="payment-summary">
-            <h2>Order Summary</h2>
-            <div class="summary-item">
-                <span>Order ID:</span>
-                <span>${order.orderId}</span>
-            </div>
-            <div class="summary-item">
-                <span>Item:</span>
-                <span>${order.itemName}</span>
-            </div>
-            <div class="summary-item">
-                <span>Time Slot:</span>
-                <span>${order.slot}</span>
-            </div>
-            <div class="summary-item">
-                <span>Subtotal:</span>
-                <span>₹${subtotal.toFixed(2)}</span>
-            </div>
-            <div class="summary-item">
-                <span>Tax (5%):</span>
-                <span>₹${tax.toFixed(2)}</span>
-            </div>
-            <div class="summary-item">
-                <span>Total:</span>
-                <span>₹${total.toFixed(2)}</span>
-            </div>
-        </div>
-
-        <div class="payment-form">
-            <h2>Payment Details</h2>
-            <form id="paymentForm">
-                <div class="form-group">
-                    <label for="cardNumber">Card Number</label>
-                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="expiryDate">Expiry Date</label>
-                        <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="cvv">CVV</label>
-                        <input type="text" id="cvv" placeholder="123" maxlength="3" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="cardName">Cardholder Name</label>
-                    <input type="text" id="cardName" placeholder="John Doe" required>
-                </div>
-                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">Pay ₹${total.toFixed(2)}</button>
-            </form>
-        </div>
-    `;
-
-    // Format card number input
-    const cardNumberInput = document.getElementById('cardNumber');
-    if (cardNumberInput) {
-        cardNumberInput.addEventListener('input', (e) => {
-            let value = e.target.value.replace(/\s/g, '');
-            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
-            e.target.value = formattedValue;
+        document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+            radio.addEventListener("change", function () {
+                const upiField = document.getElementById("upiField");
+                upiField.style.display = this.value === "upi" ? "block" : "none";
+            });
         });
-    }
 
-    // Format expiry date input
-    const expiryInput = document.getElementById('expiryDate');
-    if (expiryInput) {
-        expiryInput.addEventListener('input', (e) => {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value.length >= 2) {
-                value = value.substring(0, 2) + '/' + value.substring(2, 4);
-            }
-            e.target.value = value;
-        });
-    }
+        document.getElementById("paymentForm")
+            .addEventListener("submit", function (e) {
+                e.preventDefault();
+                processPayment(orderId, total);
+            });
 
-    // Format CVV input (numbers only)
-    const cvvInput = document.getElementById('cvv');
-    if (cvvInput) {
-        cvvInput.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/\D/g, '');
-        });
-    }
-
-    // Handle payment form submission
-    const paymentForm = document.getElementById('paymentForm');
-    if (paymentForm) {
-        paymentForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            processPayment(orderId);
-        });
+    } catch (error) {
+        console.error(error);
+        container.innerHTML = "<p>Error loading payment page</p>";
     }
 }
 
-/**
- * Process payment (simulation)
- */
-function processPayment(orderId) {
-    // Simulate payment processing delay
-    const button = document.querySelector('#paymentForm button[type="submit"]');
-    if (button) {
-        button.disabled = true;
-        button.textContent = 'Processing...';
+
+async function processPayment(orderId, totalAmount) {
+
+    const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+    const upiId = document.getElementById("upiId")?.value || null;
+
+    if (method === "upi" && !upiId) {
+        alert("Please enter UPI ID");
+        return;
     }
 
-    setTimeout(() => {
-        // Update order status to Paid
-        const orders = getAllOrders();
-        const orderIndex = orders.findIndex(o => o.orderId === orderId);
-        
-        if (orderIndex !== -1) {
-            orders[orderIndex].status = 'Paid';
-            saveOrders(orders);
-        }
+    let paymentStatus = method === "cash" ? "pending" : "success";
 
-        // Clear session storage
-        sessionStorage.removeItem('pendingPaymentOrderId');
+    try {
+        const response = await fetch("http://localhost:5000/payments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                order_id: orderId,
+                payment_method: method,
+                payment_status: paymentStatus,
+                amount: totalAmount
+            })
+        });
 
-        // Show success message
-        const container = document.getElementById('paymentContainer');
-        if (container) {
-            container.innerHTML = `
-                <div class="payment-success">
-                    <h2>✓ Payment Successful!</h2>
-                    <p>Your payment has been processed successfully.</p>
-                    <p><strong>Order ID:</strong> ${orderId}</p>
-                    <p>Your order status has been updated to "Paid".</p>
-                    <div style="margin-top: 30px;">
-                        <a href="my-orders.html" class="btn-primary" style="display: inline-block; margin-right: 10px; text-decoration: none;">View My Orders</a>
-                        <a href="menu.html" class="btn-secondary" style="display: inline-block; text-decoration: none;">Order More</a>
-                    </div>
-                </div>
-            `;
-        }
-    }, 2000); // 2 second delay to simulate payment processing
+        const data = await response.json();
+
+        if (!response.ok) {
+    const errorData = await response.json();
+    alert(errorData.message || "Payment failed");
+    return;
+}
+
+        sessionStorage.removeItem("pendingPaymentOrderId");
+
+        document.getElementById("paymentContainer").innerHTML = `
+            <div class="payment-success">
+                <h2>
+${paymentStatus === "pending"
+    ? "🕒 Payment Pending"
+    : "✓ Payment Successful"}
+</h2>
+
+<p>
+${paymentStatus === "pending"
+    ? "Please pay at the time of food delivery directly in the canteen."
+    : "Your payment has been successfully completed."}
+</p>
+                <a href="my-orders.html" class="btn-primary">Back to Orders</a>
+            </div>
+        `;
+
+    } catch (error) {
+        console.error(error);
+        alert("Server error");
+    }
 }

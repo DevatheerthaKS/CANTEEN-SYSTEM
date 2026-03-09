@@ -1,8 +1,4 @@
-/* ============================================
-   CANTEEN MANAGEMENT SYSTEM - STYLESHEET
-   ============================================ */
 
-/* Reset and Base Styles */
 * {
     margin: 0;
     padding: 0;
@@ -17,16 +13,12 @@ body {
     line-height: 1.6;
 }
 
-/* Container */
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
 }
 
-/* ============================================
-   AUTHENTICATION PAGES
-   ============================================ */
 
 .auth-container {
     min-height: 100vh;
@@ -157,9 +149,7 @@ body {
     text-decoration: underline;
 }
 
-/* ============================================
-   INDEX PAGE (ROLE SELECTION)
-   ============================================ */
+/* INDEX PAGE (ROLE SELECTION)*/
 
 .welcome-card {
     background: white;
@@ -253,9 +243,7 @@ body {
     text-decoration: underline;
 }
 
-/* ============================================
-   NAVIGATION BAR
-   ============================================ */
+
 
 .navbar {
     background: white;
@@ -308,9 +296,9 @@ body {
     padding: 8px 16px;
 }
 
-/* ============================================
+/* 
    DASHBOARD PAGES
-   ============================================ */
+    */
 
 .dashboard-container {
     max-width: 1200px;
@@ -374,9 +362,7 @@ body {
     font-size: 14px;
 }
 
-/* ============================================
-   PAGE HEADER
-   ============================================ */
+
 
 .page-header {
     text-align: center;
@@ -395,9 +381,7 @@ body {
     opacity: 0.9;
 }
 
-/* ============================================
-   USER MENU PAGE - CLEAN UI
-============================================ */
+/* USER MENU PAGE */
 
 /* Page Background */
 body {
@@ -484,7 +468,7 @@ body {
 }
 
 /* ============================================
-   ORDER BUTTON (ONLY BLUE ELEMENT)
+   ORDER BUTTON 
 ============================================ */
 
 .btn-order {
@@ -650,6 +634,24 @@ body {
 .btn-delete:hover {
     background: #c0392b;
 }
+.btn-cancel {
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: transparent;
+    color: #e60000;
+    border: 2px solid #e60000;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+    background: #e60000;
+    color: white;
+    transform: translateY(-2px);
+}
 
 /* ============================================
    ORDERS DISPLAY
@@ -680,9 +682,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 15px;
     flex-wrap: wrap;
-    gap: 10px;
+
 }
 
 .order-id {
@@ -692,11 +694,22 @@ body {
 }
 
 .order-status {
-    padding: 6px 14px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 25px;
+    font-size: 16px;          
+    font-weight: 700;        
     text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 120px;
+    text-align: center;
+}
+
+.orders-title {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 700;
+    margin: 30px 0;
+    letter-spacing: 1px;
 }
 
 .status-ordered {
@@ -704,19 +717,19 @@ body {
     color: #856404;
 }
 
-.status-paid {
-    background: #d1ecf1;
-    color: #0c5460;
+.status-prepared {
+    background: #cce5ff;
+    color: #004085;
 }
 
-.status-prepared {
+.status-completed {
     background: #d4edda;
     color: #155724;
 }
 
-.status-completed {
-    background: #cce5ff;
-    color: #004085;
+.status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
 }
 
 .order-details {
@@ -794,9 +807,7 @@ body {
     font-size: 16px;
 }
 
-/* ============================================
-   FILTERS
-   ============================================ */
+
 
 .filters-section {
     background: white;
@@ -874,10 +885,18 @@ body {
     color: #666;
     margin-bottom: 24px;
 }
+.paid-status {
+    color: green;
+    font-weight: bold;
+    margin-top: 10px;
+}
 
-/* ============================================
-   ANIMATIONS
-   ============================================ */
+.pending-status {
+    color: orange;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
 
 @keyframes fadeIn {
     from {
@@ -890,9 +909,7 @@ body {
     }
 }
 
-/* ============================================
-   RESPONSIVE DESIGN
-   ============================================ */
+
 
 @media (max-width: 768px) {
     .auth-card {

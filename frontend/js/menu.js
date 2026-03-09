@@ -1,14 +1,10 @@
-// ===============================
-// FETCH MENU FROM BACKEND
-// ===============================
+//fetch menu from backend
 async function getMenuItems() {
     const response = await fetch("http://localhost:5000/menu");
     return await response.json();
 }
 
-// ===============================
-// DISPLAY MENU (For Users)
-// ===============================
+//display menu for users
 async function displayMenu() {
     const menu = await getMenuItems();
     const container = document.getElementById("menuContainer");
@@ -35,9 +31,7 @@ async function displayMenu() {
     container.innerHTML = html;
 }
 
-// ===============================
-// DISPLAY MENU FOR MANAGER
-// ===============================
+//display menu for manager
 async function displayMenuForManagement() {
     const menu = await getMenuItems();
     const container = document.getElementById("menuListContainer");
@@ -59,9 +53,7 @@ async function displayMenuForManagement() {
     container.innerHTML = html;
 }
 
-// ===============================
-// ADD MENU ITEM (MANAGER)
-// ===============================
+//add menu item for manager
 async function addMenuItem(item) {
     const user = JSON.parse(localStorage.getItem("canteen_current_user"));
 
@@ -88,9 +80,7 @@ async function addMenuItem(item) {
     displayMenuForManagement();
 }
 
-// ===============================
-// PLACE ORDER
-// ===============================
+//place order
 async function placeOrder(menuItemId) {
 
     const user = JSON.parse(localStorage.getItem("canteen_current_user"));
@@ -106,7 +96,7 @@ async function placeOrder(menuItemId) {
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            user_id: user.user_id,   // 🔥 FIXED
+            user_id: user.user_id,   
             menu_id: menuItemId,
             quantity: 1
         })
