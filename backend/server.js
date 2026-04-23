@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require('express'); //create backend server and api
 const mysql = require('mysql2');    //connects node.js with mysql
 const cors = require('cors');   //allow frontend to connect with backend
@@ -11,7 +12,7 @@ app.use(express.json());    //convert json request into js obj.
 const db = mysql.createConnection({
     host: 'localhost',
     user: 'root',
-    password: '24cs331@deva',
+    password: process.env.DB_PASSWORD,
     database: 'canteen'
 });
 
